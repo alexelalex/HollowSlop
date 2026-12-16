@@ -1,0 +1,23 @@
+{
+  "name": "hollowslop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A short original side-scrolling adventure for Three.js",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node test/smoke.mjs",
+    "start": "node build.mjs --open",
+    "dev": "node build.mjs --watch --open"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "@fontsource/cinzel": "5.3.1",
+    "@fontsource/cormorant-garamond": "5.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0"
+  }
+}

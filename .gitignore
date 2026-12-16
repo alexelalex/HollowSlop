@@ -1,0 +1,5 @@
+node_modules/
+test/shots/
+test/*.html
+.DS_Store
+*-source.zip

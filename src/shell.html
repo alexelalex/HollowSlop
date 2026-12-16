@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>HollowSlop</title>
+<meta name="theme-color" content="#060d1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M34 1Q60 23 53 44Q48 65 24 60Q3 54 13 25L21 30Q35 24 34 1' fill='%2385faf4'/%3E%3C/svg%3E">
+<style>/* STYLE */</style>
+</head>
+<body>
+<main id="game" aria-label="HollowSlop, a side-scrolling adventure">
+  <canvas id="scene" aria-label="Game world"></canvas>
+  <div id="shade"></div><div id="hurt"></div><div id="fade"></div>
+  <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fbffff"/><stop offset=".5" stop-color="#bddeea"/><stop offset=".8" stop-color="#819fb8"/><stop offset="1" stop-color="#e7faff"/></linearGradient>
+      <linearGradient id="pearl" x2=".35" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="#f0fbfa"/><stop offset="1" stop-color="#a8d3de"/></linearGradient>
+      <radialGradient id="aqua" cx="50%" cy="80%" r="78%"><stop stop-color="#d7ffff"/><stop offset=".29" stop-color="#5efbf9"/><stop offset=".69" stop-color="#198bc6"/><stop offset="1" stop-color="#0d2954"/></radialGradient>
+      <clipPath id="vessel"><circle cx="61" cy="61" r="34"/></clipPath>
+      <g id="vine" fill="url(#silver)" stroke="#071020" stroke-width="1.5">
+        <path d="M52 99 Q15 91 21 53 Q9 64 18 81 Q7 75 3 58 C-2 96 37 91 52 104Z"/>
+        <path d="M16 65 Q9 49 22 38 Q25 32 18 21 Q34 25 31 40 Q46 20 31 7 Q33 26 16 32 Q-1 45 16 65Z"/>
+        <path d="M43 91 Q22 78 32 41 Q15 65 30 79 Q18 78 13 67 Q14 91 43 91Z"/>
+        <path d="M23 79 Q19 88 35 97 Q20 101 18 92 Q15 110 44 101 Q45 96 23 79Z"/>
+      </g>
+      <symbol id="heart" viewBox="0 0 38 39">
+        <path class="heart-fill" d="M19 36 C16 29 3 24 3 13 C3 4 13 1 19 10 C25 1 35 4 35 13 C35 24 22 29 19 36Z" stroke="#0a1730" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M6 10 Q6 24 19 28 Q11 24 6 10 M32 10 Q32 24 19 31 Q28 23 32 10" fill="#6d9cbd"/>
+        <path d="M19 11 Q19 17 23 18 Q19 18 19 25 Q19 18 15 18 Q19 17 19 11" fill="#78a7bb"/>
+      </symbol>
+      <g id="filigree">
+        <path d="M3 8 C22 21 45 12 52 -1 C42 7 33 5 30 3 C35 9 41 6 42 7 Q24 15 3 6Z"/>
+        <path d="M13 12 Q35 23 58 6 Q46 20 37 19 Q47 19 61 11 Q37 33 13 12Z"/>
+        <path d="M34 17 Q58 8 76 11 Q65 6 58 8 Q74 0 94 7 Q64 -8 34 17Z"/>
+        <path d="M51 13 Q74 8 103 13 L156 12 Q101 15 85 13 Q68 11 51 15Z"/>
+        <path d="M101 12 l7 -2.5 7 2.5 -7 2.5Z"/>
+        <path d="M32 1 C23 -11 5 4 21 8 Q10 2 24 0 Q13 6 26 6 Q24 4 25 3 Q28 1 32 1Z"/>
+      </g>
+      <symbol id="crest" viewBox="0 0 316 52">
+        <g fill="currentColor" transform="translate(158 15)">
+          <use href="#filigree"/><use href="#filigree" transform="scale(-1 1)"/>
+          <path d="M0 -14 Q-2 -1 -14 6 Q-3 9 0 31 Q3 9 14 6 Q2 -1 0 -14 M0 -4 Q2 3 8 6 Q2 8 0 18 Q-2 8 -8 6 Q-2 3 0 -4Z" fill-rule="evenodd"/>
+          <path d="M0 0 L2.7 6 L0 13 L-2.7 6Z"/>
+        </g>
+      </symbol>
+      <symbol id="rule" viewBox="0 0 360 25">
+        <g fill="currentColor" transform="translate(180 12)">
+          <path d="M0 -6 Q1 -1 8 0 Q1 1 0 8 Q-1 1 -8 0 Q-1 -1 0 -6Z M-180 0 L-28 -1.1 L-20 0 L-28 1.1Z M180 0 L28 -1.1 L20 0 L28 1.1Z"/>
+          <path d="M10 0 L15 -2 L20 0 L15 2Z M-10 0 L-15 -2 L-20 0 L-15 2Z"/>
+        </g>
+      </symbol>
+      <symbol id="sound" viewBox="0 0 32 32"><path d="M4 12h5l7-6v20l-7-6H4z M21 11a8 8 0 010 10 M24 6a14 14 0 010 20"/></symbol>
+      <symbol id="muted" viewBox="0 0 32 32"><path d="M4 12h5l7-6v20l-7-6H4z M22 13l7 7m0-7l-7 7"/></symbol>
+      <symbol id="full" viewBox="0 0 32 32"><path d="M12 5H5v7m15-7h7v7M5 20v7h7m15-7v7h-7"/></symbol>
+      <symbol id="shrink" viewBox="0 0 32 32"><path d="M4 11h7V4m17 7h-7V4M4 21h7v7m17-7h-7v7"/></symbol>
+      <symbol id="pause" viewBox="0 0 32 32"><path d="M11 7v18M21 7v18" stroke-width="3.8"/></symbol>
+      <symbol id="play" viewBox="0 0 32 32"><path d="M9 5l17 11-17 11z"/></symbol>
+    </defs>
+  </svg>
+  <section id="stats" aria-label="Vitality, lantern charge and shards">
+    <svg class="orb" viewBox="0 0 122 122" aria-hidden="true">
+      <circle cx="61" cy="61" r="40" fill="#040e21" stroke="#06091c" stroke-width="6"/>
+      <circle cx="61" cy="61" r="38" fill="#101e37" stroke="url(#silver)" stroke-width="3"/>
+      <g clip-path="url(#vessel)">
+        <circle cx="61" cy="61" r="34" fill="url(#aqua)" opacity=".37"/>
+        <g id="charge"><path fill="url(#aqua)" d="M22 1Q41 -5 61 0T100 0V75H22Z"/><path d="M21 2Q41 -5 61 0T100 0" fill="none" stroke="#d9ffff" stroke-width="2"/></g>
+        <path d="M35 58Q35 35 57 32 Q42 37 35 58" fill="#fff" opacity=".67"/>
+        <g fill="#ecffff"><circle cx="76" cy="46" r="1.6"/><circle cx="47" cy="65" r="1"/><circle cx="68" cy="80" r="1.8"/></g>
+        <path d="M63 36 C71 52 51 54 55 66 Q57 61 62 60 Q61 68 69 65 Q75 61 69 53 C83 62 74 79 61 79 C50 79 42 68 51 53 C53 49 60 46 63 36" fill="#d3fffb"/>
+      </g>
+      <use href="#vine"/><use href="#vine" transform="translate(122 0) scale(-1 1)"/>
+      <path d="M61 4 Q61 16 48 22 L61 32 L74 22 Q61 16 61 4 M42 94 Q55 95 61 88 Q67 95 80 94 Q64 105 61 120 Q58 105 42 94" fill="url(#silver)" stroke="#0c1730" stroke-width="2"/>
+      <path d="M61 13 L64 21 L61 26 L58 21Z M61 96 L65 100 L61 108 L57 100Z" fill="#186591"/>
+    </svg>
+    <div id="readings">
+      <div id="hearts"></div>
+      <div id="loot"><svg viewBox="0 0 30 34"><path d="M15 2L26 17 15 32 4 17Z" fill="#ffcb65" stroke="#502e32" stroke-width="2"/><path d="M15 4 7 17 15 21Z" fill="#fff8c9"/><path d="M15 21 24 17 15 30Z" fill="#eb833a"/><path d="M15 6 19 17 15 20Z" fill="#ffeeb0"/></svg><span id="score">0</span></div>
+    </div>
+  </section>
+  <div id="location"><svg class="crest"><use href="#crest"/></svg><h1>Moonbell Grotto</h1><svg class="rule"><use href="#rule"/></svg></div>
+  <div id="tip" role="status"></div>
+  <div id="keys" aria-label="Quick controls">
+    <span><kbd>A</kbd><kbd>D</kbd>Move</span><i></i>
+    <span><kbd>Space</kbd>Jump</span><i></i>
+    <span><kbd>J</kbd>Strike</span><i></i>
+    <span><kbd>Shift</kbd>Dash</span><i></i>
+    <span><kbd>F</kbd>Mend</span>
+  </div>
+  <div id="boss"><span>The Chimekeeper</span><div class="bar"><div></div></div></div>
+  <div id="pad">
+    <div class="move"><button data-act="left" aria-label="Move left">‹</button><button data-act="right" aria-label="Move right">›</button></div>
+    <div class="fight">
+      <button data-act="attack">Strike</button><button data-act="jump">Jump</button><button data-act="dash">Dash</button><button data-act="mend">Mend</button>
+    </div>
+  </div>
+  <section id="overlay" hidden>
+    <div class="menu">
+      <svg class="crest"><use href="#crest"/></svg>
+      <div class="name">HollowSlop</div>
+      <h2>Paused</h2>
+      <svg class="rule"><use href="#rule"/></svg>
+      <div id="help">
+        <p>Cross the aqueduct and defeat the Chimekeeper.<br>Strike silver bells to gain extra hearts.</p>
+        <div class="moves desktop-guide">
+          <span>Move</span><b>A D &nbsp; / &nbsp; ← →</b>
+          <span>Jump <em>Hold for height</em></span><b>Space &nbsp; / &nbsp; Z</b>
+          <span>Strike <em>Hold to repeat</em></span><b>J &nbsp; / &nbsp; X</b>
+          <span>Aim up or down <em>Bounce on foes</em></span><b>W S &nbsp; / &nbsp; ↑ ↓</b>
+          <span>Drop through a ledge</span><b>↓ + Jump</b>
+          <span>Dash <em>Through threats</em></span><b>Shift &nbsp; / &nbsp; K</b>
+          <span>Mend <em>Stand still</em></span><b>Hold F</b>
+        </div>
+        <div class="moves touch-guide">
+          <span>Jump higher</span><b>Hold Jump</b>
+          <span>Aim a strike</span><b>Drag Strike ↑ ↓</b>
+          <span>Dodge an attack</span><b>Tap Dash</b>
+          <span>Heal while still</span><b>Hold Mend</b>
+        </div>
+        <p>Hits and gold shards refill your lantern.<br>One third of its light restores a heart.</p>
+      </div>
+      <div id="result"></div>
+      <div class="choices"><button id="resume">Resume</button><button id="restart">Restart</button></div>
+    </div>
+  </section>
+  <nav aria-label="Game controls">
+    <button id="volume" title="Mute (M)" aria-label="Mute"><svg><use href="#sound"/></svg></button>
+    <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#full"/></svg></button>
+    <button id="pauseButton" title="Pause (Esc)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+  </nav>
+  <div id="loading"><svg class="crest"><use href="#crest"/></svg><div>HollowSlop</div><small>Lighting the lantern…</small></div>
+</main>
+<script>/* SCRIPT */</script>
+</body>
+</html>
